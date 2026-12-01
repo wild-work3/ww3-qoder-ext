@@ -85,7 +85,7 @@ func Manifest() meta.Manifest {
 			{ID: "qodercn", Name: "QoderCN", Config: map[string]any{"region": "qodercn"}},
 			{ID: "qodercom", Name: "QoderCOM", Config: map[string]any{"region": "qodercom"}},
 		},
-		Version: "1.0.0",
+		Version: "1.0.1",
 		Protocol: meta.ProtocolRng{
 			Min: 1,
 			Max: 1,

@@ -1,7 +1,6 @@
 {
   "schema": 1,
   "id": "qoder",
-  "kind": "channel",
   "model": "qoder/qwen3.7-flash",
   "live_model": "qoder/qwen3.7-flash",
   "auth": {
