@@ -26,6 +26,10 @@ type DynamicModel struct {
 	Format         string  `json:"format"`
 	Source         string  `json:"source"`
 
+	// HasPriceFactor 标记上游目录是否真的下发了 price_factor 字段。
+	// json:"-"，由 modelWire 的指针探测回填：false = 缺字段，PriceFactor 不可采信。
+	HasPriceFactor bool `json:"-"`
+
 	// ContextWindow 是 context_config 默认档（is_default）的 token_count。
 	ContextWindow int64 `json:"-"`
 	// AvailableWindows 是 context_config 全部档位（升序）；空表示无档位表。
@@ -76,9 +80,12 @@ func (cc contextConfig) windows() []int64 {
 	return out
 }
 
-// modelWire 在 DynamicModel 之外带上 context_config。
+// modelWire 在 DynamicModel 之外带上 context_config 与倍率存在性探测。
 type modelWire struct {
 	DynamicModel
+	// PriceFactor 指针版倍率，遮蔽内嵌 DynamicModel.PriceFactor（浅层字段胜出）：
+	// 用于区分「上游没下发 price_factor」（nil）与「下发了 0」（免费）。
+	PriceFactor   *float64        `json:"price_factor"`
 	ContextConfig json.RawMessage `json:"context_config"`
 }
 
@@ -110,6 +117,10 @@ func parseSceneModels(apiResp map[string]json.RawMessage) ([]DynamicModel, error
 				continue
 			}
 			m := w.DynamicModel
+			if w.PriceFactor != nil {
+				m.PriceFactor = *w.PriceFactor
+				m.HasPriceFactor = true
+			}
 			m.ContextWindow, m.AvailableWindows = w.parseContextConfig()
 			enabled = append(enabled, m)
 		}
@@ -157,6 +168,7 @@ func (c *Client) FetchModels(ctx context.Context, a *Auth) ([]meta.ModelInfo, er
 			ctxWindow = int(m.MaxInputTokens)
 		}
 		mi.Context = &ctxWindow
+		mi.Pricing = pricingOf(m)
 		out = append(out, mi)
 	}
 	c.setModelEntries(entries, mm)
@@ -164,6 +176,19 @@ func (c *Client) FetchModels(ctx context.Context, a *Auth) ([]meta.ModelInfo, er
 		return nil, &Error{Kind: errkind.NotFound, Msg: "models api returned empty list"}
 	}
 	return out, nil
+}
+
+// pricingOf 从动态目录条目推导模型倍率（对应旧版三区 FetchModelPricing 的
+// price_factor 口径；各区目录同构，单插件共用）。倍率随 models.list 目录一并上报。
+// 上游缺 price_factor 字段时 Explicit=false（Rate 不可采信，面板须显 unknown、
+// 不得当免费）；有字段时 Explicit 留 nil（零值兼容口径：nil 视同显式 true）。
+// 绝不臆造数值。
+func pricingOf(m DynamicModel) *meta.Pricing {
+	if !m.HasPriceFactor {
+		no := false // 每轮新变量，避免多模型共享同一 bool
+		return &meta.Pricing{Rate: m.PriceFactor, Explicit: &no}
+	}
+	return &meta.Pricing{Rate: m.PriceFactor}
 }
 
 // fetchModels 调上游动态模型接口。GET 无 body，COSY 签名用空串 ""。

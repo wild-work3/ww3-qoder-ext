@@ -62,19 +62,17 @@ func NewDaemon(dataDir string) *Daemon {
 		dataDir: dataDir,
 		store:   store,
 		login:   qoder.NewLoginManager(dataDir, store),
-		stat:    stat.Open(dataDir),
+		stat:    stat.OpenFor(dataDir, PluginID),
 	}
 }
 
 // Serve 按执行形态跑协议循环（call=一次性；stdio=常连）。
-func Serve(ctx context.Context, mode, dataDir string, in io.Reader, out io.Writer) error {
+func Serve(ctx context.Context, dataDir string, in io.Reader, out io.Writer) error {
 	r := registry(NewDaemon(dataDir))
-	switch mode {
-	case plugin.ModeCall:
-		return r.ServeOnce(ctx, in, out)
-	default:
-		return r.ServeStdio(ctx, in, out)
-	}
+	// W3-59：请求/响应落盘（WW3_TRACE=1 时生效），联调复盘看「core 发了什么 / 我们回了什么」。
+	r.SetTrace(cli.Trace(dataDir, PluginID))
+	_ = plugin.ModeCall // 唯一形态（W3-65）：conversation/control 都只走 call
+	return r.ServeOnce(ctx, in, out)
 }
 
 // Manifest 上报插件元数据与能力清单。
@@ -88,16 +86,14 @@ func Manifest() meta.Manifest {
 			{ID: "qodercom", Name: "QoderCOM", Config: map[string]any{"region": "qodercom"}},
 		},
 		Version: "1.0.0",
-		Kind:    "channel",
 		Protocol: meta.ProtocolRng{
 			Min: 1,
 			Max: 1,
 		},
 		Execution: meta.Execution{
-			Control:            plugin.ModeCall,
-			Conversation:       plugin.ModeCall,
-			MaxWorkers:         4,
-			IdleTimeoutSeconds: 0,
+			Control:      plugin.ModeCall,
+			Conversation: plugin.ModeCall,
+			MaxWorkers:   4,
 		},
 		Capabilities: meta.Capabilities{
 			Control: []string{

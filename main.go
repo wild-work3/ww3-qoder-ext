@@ -3,7 +3,6 @@
 // 子命令：
 //
 //	call      协议一次性调用（core/宿主使用；也是所有子命令的真实 IPC 通道）
-//	stdio     协议常连模式
 //	manifest  打印插件元数据
 //	ping      逐个探活协议方法
 //	login     执行设备码登录（device_poll）
@@ -40,12 +39,12 @@ var dataDirGlobal string
 
 func main() {
 	app := cli.NewApp("qoder-ext", "Qoder 渠道插件（三区 qoder/qodercn/qodercom，COSY 签名 + 嵌套 SSE）", "call")
+	channelManifest := channel.Manifest()
+	app.SetManifestVersion(channelManifest.ID, channelManifest.Version,
+		channelManifest.Protocol.Min, channelManifest.Protocol.Max) // --version 自报身份（W3-57）
 
 	cCall := app.Cmd("call", "协议一次性调用")
 	pCall := cCall.Str("data", "", "数据目录（--data / $WW3_DATA / 可执行文件目录）")
-
-	cStdio := app.Cmd("stdio", "协议常连模式")
-	pStdio := cStdio.Str("data", "", "数据目录")
 
 	cManifest := app.Cmd("manifest", "打印插件元数据")
 	pManOut := cManifest.Str("out", "", "写入文件（默认 stdout）")
@@ -86,8 +85,6 @@ func main() {
 	switch cmd.CmdName() {
 	case plugin.ModeCall:
 		dataFlag = *pCall
-	case plugin.ModeStdio:
-		dataFlag = *pStdio
 	case "ping":
 		dataFlag = *nPing.data
 	case "login":
@@ -102,14 +99,19 @@ func main() {
 		dataFlag = *nChat.data
 	}
 	dataDirGlobal = cli.ResolveData(dataFlag)
-	channel.Log, _ = cli.NewLogger("qoder", cli.LogPath(dataDirGlobal, "qoder"))
-	if channel.Log != nil {
-		defer channel.Log.Close()
+	// manifest 是纯元数据命令（core/gateway 安装对表会跑它），不该为它建数据目录：
+	// core 调 `exe manifest` 时不带 --data，若这里无条件 NewLogger，日志会落到 exe 所在
+	// 目录（plugins/<id>/logs/），污染安装树（W3-58）。
+	if cmd.CmdName() != "manifest" {
+		channel.Log, _ = cli.NewLogger("qoder", cli.LogPath(dataDirGlobal, "qoder"))
+		if channel.Log != nil {
+			defer channel.Log.Close()
+		}
 	}
 
 	switch cmd.CmdName() {
-	case plugin.ModeCall, plugin.ModeStdio:
-		if err := channel.Serve(context.Background(), cmd.CmdName(), dataDirGlobal, os.Stdin, os.Stdout); err != nil {
+	case plugin.ModeCall:
+		if err := channel.Serve(context.Background(), dataDirGlobal, os.Stdin, os.Stdout); err != nil {
 			fail("%s 退出: %v", cmd.CmdName(), err)
 		}
 	case "manifest":
