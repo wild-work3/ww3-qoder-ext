@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"wild-work3/qoder-ext/internal/protocol/errkind"
+	"github.com/wild-work3/ww3-protocol/errkind"
 )
 
 // envelope 是 Qoder 系 SSE 的外层信封。

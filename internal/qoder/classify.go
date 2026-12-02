@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 
-	"wild-work3/qoder-ext/internal/protocol/errkind"
+	"github.com/wild-work3/ww3-protocol/errkind"
 )
 
 // Error 携带上游错误的 errkind 分类，跨 IPC 时由 ErrKindOf 取出 Kind。

@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json"
 
-	"wild-work3/qoder-ext/internal/protocol/chat"
-	"wild-work3/qoder-ext/internal/protocol/errkind"
-	"wild-work3/qoder-ext/internal/protocol/plugin"
+	"github.com/wild-work3/ww3-protocol/chat"
+	"github.com/wild-work3/ww3-protocol/errkind"
+	"github.com/wild-work3/ww3-protocol/plugin"
 	"wild-work3/qoder-ext/internal/qoder"
 )
 

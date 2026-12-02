@@ -27,10 +27,10 @@ import (
 	"time"
 
 	"wild-work3/qoder-ext/internal/channel"
-	"wild-work3/qoder-ext/internal/protocol/authflow"
-	"wild-work3/qoder-ext/internal/protocol/chat"
-	"wild-work3/qoder-ext/internal/protocol/cli"
-	"wild-work3/qoder-ext/internal/protocol/plugin"
+	"github.com/wild-work3/ww3-protocol/authflow"
+	"github.com/wild-work3/ww3-protocol/chat"
+	"github.com/wild-work3/ww3-protocol/cli"
+	"github.com/wild-work3/ww3-protocol/plugin"
 	"wild-work3/qoder-ext/internal/qoder"
 )
 

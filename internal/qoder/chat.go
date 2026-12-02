@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"wild-work3/qoder-ext/internal/protocol/chat"
-	"wild-work3/qoder-ext/internal/protocol/errkind"
+	"github.com/wild-work3/ww3-protocol/chat"
+	"github.com/wild-work3/ww3-protocol/errkind"
 )
 
 // Emitter 是流式事件的发射回调（对应 plugin.Emit）。

@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"wild-work3/qoder-ext/internal/protocol/errkind"
-	"wild-work3/qoder-ext/internal/protocol/meta"
+	"github.com/wild-work3/ww3-protocol/errkind"
+	"github.com/wild-work3/ww3-protocol/meta"
 )
 
 // Client 是 Qoder 上游客户端。

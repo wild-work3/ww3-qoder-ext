@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"wild-work3/qoder-ext/internal/protocol/errkind"
-	"wild-work3/qoder-ext/internal/protocol/meta"
+	"github.com/wild-work3/ww3-protocol/errkind"
+	"github.com/wild-work3/ww3-protocol/meta"
 )
 
 // campaign 是 /sash/api/v1/me/campaigns 返回的单条签到活动。
