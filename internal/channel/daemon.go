@@ -85,7 +85,7 @@ func Manifest() meta.Manifest {
 			{ID: "qodercn", Name: "QoderCN", Config: map[string]any{"region": "qodercn"}},
 			{ID: "qodercom", Name: "QoderCOM", Config: map[string]any{"region": "qodercom"}},
 		},
-		Version: "1.0.1",
+		Version: "1.0.2",
 		Protocol: meta.ProtocolRng{
 			Min: 1,
 			Max: 1,
@@ -109,7 +109,7 @@ func Manifest() meta.Manifest {
 				"accounts.list",
 				"accounts.resource_detail",
 				"accounts.refresh",
-				"accounts.checkin",
+				"rewards.claim",
 				"credits.get",
 				"stats.get",
 				"health.check",
@@ -144,7 +144,7 @@ func registry(d *Daemon) *plugin.Registry {
 	r.Handle("accounts.list", d.accountsList)
 	r.Handle("accounts.resource_detail", d.resourceDetail)
 	r.Handle("accounts.refresh", d.accountRefresh)
-	r.Handle("accounts.checkin", d.accountCheckin)
+	r.Handle("rewards.claim", d.accountCheckin)
 	r.Handle("models.list", d.modelsList)
 	r.Handle("credits.get", d.creditsGet)
 	r.Handle("stats.get", d.statsGet)
